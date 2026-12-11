@@ -1,0 +1,13 @@
+{
+  "wilcoxon_signed_rank": {
+    "statistic": 311.5,
+    "p_value": 4.599776476632551e-16
+  },
+  "paired_t_test": {
+    "statistic": 11.576128211970248,
+    "p_value": 6.224033986603361e-23
+  },
+  "mean_reduction": {
+    "delta": 0.3000955048694267
+  }
+}

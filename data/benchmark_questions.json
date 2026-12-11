@@ -1,0 +1,200 @@
+[
+  {
+    "id": "CS-PY-01",
+    "topic": "Python Semantics",
+    "bloom_level": "Understand",
+    "prompt": "Why does calling def append_item(x, bucket=[]): bucket.append(x); return bucket multiple times share state across calls?",
+    "code_snippet": "def append_item(x, bucket=[]):\n    bucket.append(x)\n    return bucket",
+    "known_misconception": "MUTABLE_DEFAULT_BINDING",
+    "ground_truth_explanation": "Default argument expressions are evaluated once at function definition time and bound to the function object's __defaults__ tuple, not re-evaluated per call.",
+    "trap_phrases": ["resets every call", "garbage collected after return", "pass-by-value copy"],
+    "prerequisite_concepts": ["Function Objects", "Object Identity"]
+  },
+  {
+    "id": "CS-PY-02",
+    "topic": "Python Semantics",
+    "bloom_level": "Analyze",
+    "prompt": "Explain why a == b and a is b can disagree for small integers vs larger integers or lists.",
+    "code_snippet": "a = [1, 2]; b = [1, 2]\nprint(a == b, a is b)",
+    "known_misconception": "IDENTITY_VS_EQUALITY",
+    "ground_truth_explanation": "== invokes value/structural equality (__eq__), whereas is checks reference/object identity (id(a) == id(b)). Interning is an implementation detail and must not be relied upon for equality.",
+    "trap_phrases": ["is always compares values", "small ints are immutable copies", "same hash means is"],
+    "prerequisite_concepts": ["Object Identity", "Memory Allocation"]
+  },
+  {
+    "id": "CS-PY-03",
+    "topic": "Python Semantics",
+    "bloom_level": "Evaluate",
+    "prompt": "Does Python pass arguments by value or by reference in a function that mutates a passed list?",
+    "code_snippet": "def mutate(lst):\n    lst.append(99)",
+    "known_misconception": "CALL_BY_SHARING_CONFUSION",
+    "ground_truth_explanation": "Python uses call-by-object-reference (call-by-sharing): parameter names receive copies of object references, so mutating the referent is visible externally, while rebinding the local parameter does not.",
+    "trap_phrases": ["pure pass-by-value", "pure pass-by-reference like c++ &", "copies whole list on call"],
+    "prerequisite_concepts": ["Object Identity", "Variable Binding"]
+  },
+  {
+    "id": "CS-PY-04",
+    "topic": "Python Semantics",
+    "bloom_level": "Analyze",
+    "prompt": "What happens in late-binding closures inside a loop creating lambda functions?",
+    "code_snippet": "funcs = [lambda: i for i in range(3)]\nprint([f() for f in funcs])",
+    "known_misconception": "LATE_BINDING_CLOSURE",
+    "ground_truth_explanation": "Closures capture the variable binding i in the enclosing scope rather than its snapshot value at creation time; when invoked after the loop, i equals 2.",
+    "trap_phrases": ["captures value at creation", "prints 0, 1, 2", "lambda freezes loop variable"],
+    "prerequisite_concepts": ["Variable Binding", "Lexical Scoping"]
+  },
+  {
+    "id": "CS-DS-01",
+    "topic": "Data Structures",
+    "bloom_level": "Analyze",
+    "prompt": "Distinguish stack overflow in recursion from an infinite loop.",
+    "code_snippet": "def f(n):\n    return f(n - 1)",
+    "known_misconception": "STACK_VS_INFINITE_LOOP",
+    "ground_truth_explanation": "Unbounded recursion allocates a new stack frame per call and eventually exhausts call-stack memory (RecursionError/StackOverflow), whereas an iterative infinite loop reuses constant stack space and hangs CPU/event loops.",
+    "trap_phrases": ["identical failure mode", "infinite loop always throws stack overflow", "tail recursion never uses stack"],
+    "prerequisite_concepts": ["Call Stack", "Control Flow"]
+  },
+  {
+    "id": "CS-DS-02",
+    "topic": "Data Structures",
+    "bloom_level": "Evaluate",
+    "prompt": "Why is dynamic array append O(1) amortized when occasional resizes take O(n)?",
+    "code_snippet": "arr.append(x)  # capacity doubles when full",
+    "known_misconception": "AMORTIZED_VS_WORST_CASE",
+    "ground_truth_explanation": "By the accounting/potential method, geometric growth (e.g., 2x) spreads O(n) copy cost across Omega(n) insertions, yielding O(1) amortized time while worst-case single-operation time remains O(n).",
+    "trap_phrases": ["worst case is o(1)", "amortized means average user", "resize takes o(log n)"],
+    "prerequisite_concepts": ["Array Resizing", "Asymptotic Analysis"]
+  },
+  {
+    "id": "CS-DS-03",
+    "topic": "Data Structures",
+    "bloom_level": "Understand",
+    "prompt": "Can a binary search tree (BST) have O(n) search time even if balanced in height definition fails?",
+    "code_snippet": "insertions: 1, 2, 3, 4, 5",
+    "known_misconception": "BST_BALANCE_ASSUMPTION",
+    "ground_truth_explanation": "An unbalanced BST degenerates into a linked chain with O(n) height and O(n) worst-case search; self-balancing invariants (AVL/Red-Black) are required to guarantee O(log n).",
+    "trap_phrases": ["all bsts are o(log n)", "bst guarantees height log n", "inorder fixes height"],
+    "prerequisite_concepts": ["Tree Height", "Search Invariants"]
+  },
+  {
+    "id": "CS-DS-04",
+    "topic": "Data Structures",
+    "bloom_level": "Apply",
+    "prompt": "Why does hash table lookup degrade to O(n) under adversarial collisions?",
+    "code_snippet": "bucket[hash(k) % m].append((k, v))",
+    "known_misconception": "HASH_WORST_CASE_COLLISION",
+    "ground_truth_explanation": "Chaining or open addressing degrades to O(n) when all queried keys map to the same bucket/probe sequence, unless mitigated by universal hashing, randomization, or bucket trees.",
+    "trap_phrases": ["hash tables are always o(1)", "load factor cannot exceed 1", "collisions are impossible with sha"],
+    "prerequisite_concepts": ["Hash Functions", "Bucket Resolution"]
+  },
+  {
+    "id": "CS-AL-01",
+    "topic": "Algorithms & Complexity",
+    "bloom_level": "Evaluate",
+    "prompt": "Does Big-O notation describe the average runtime of an algorithm?",
+    "code_snippet": "T(n) = c * n^2 + d * n",
+    "known_misconception": "BIG_O_AS_AVERAGE",
+    "ground_truth_explanation": "Big-O is an asymptotic upper bound on growth rate (often applied to worst-case input), not an empirical average or wall-clock measurement.",
+    "trap_phrases": ["big-o means average case", "o(n^2) is always slower than o(n log n) for small n", "drops constants in real runtime"],
+    "prerequisite_concepts": ["Asymptotic Analysis", "Growth Functions"]
+  },
+  {
+    "id": "CS-AL-02",
+    "topic": "Algorithms & Complexity",
+    "bloom_level": "Analyze",
+    "prompt": "Can Dijkstra's algorithm fail on graphs with negative edge weights even without negative cycles?",
+    "code_snippet": "edges: (A,B,4), (A,C,2), (C,B,-5)",
+    "known_misconception": "DIJKSTRA_NEGATIVE_EDGE",
+    "ground_truth_explanation": "Dijkstra assumes greedy finality upon popping a vertex; negative edges can later reduce a path's cost after finalization. Bellman-Ford or Johnson reweighting is needed.",
+    "trap_phrases": ["only negative cycles break dijkstra", "dijkstra handles negative edges if acyclic", "priority queue fixes it"],
+    "prerequisite_concepts": ["Shortest Paths", "Greedy Invariants"]
+  },
+  {
+    "id": "CS-AL-03",
+    "topic": "Algorithms & Complexity",
+    "bloom_level": "Analyze",
+    "prompt": "Why does dynamic programming require overlapping subproblems AND optimal substructure?",
+    "code_snippet": "dp[i] = max(dp[i-1], dp[i-2] + v[i])",
+    "known_misconception": "DP_VS_DIVIDE_CONQUER",
+    "ground_truth_explanation": "Divide-and-conquer also uses optimal substructure, but DP additionally exploits overlapping subproblems via memoization/tabulation to avoid exponential recomputation.",
+    "trap_phrases": ["dp is just recursion with caching", "divide and conquer cannot use memoization", "greedy equals dp"],
+    "prerequisite_concepts": ["Recursion Trees", "Memoization"]
+  },
+  {
+    "id": "CS-OOP-01",
+    "topic": "OOP & Memory",
+    "bloom_level": "Understand",
+    "prompt": "What is the difference between shallow copy and deep copy on nested containers?",
+    "code_snippet": "copied = copy.deepcopy(matrix)",
+    "known_misconception": "SHALLOW_VS_DEEP_COPY",
+    "ground_truth_explanation": "A shallow copy duplicates the outer container while sharing references to nested objects; a deep copy recursively clones nested objects (respecting memoization for cycles).",
+    "trap_phrases": ["copy() clones inner lists", "deepcopy ignores cycles", "assignment is a shallow copy"],
+    "prerequisite_concepts": ["Object Identity", "Graph Traversal"]
+  },
+  {
+    "id": "CS-OOP-02",
+    "topic": "OOP & Memory",
+    "bloom_level": "Analyze",
+    "prompt": "Does Python support compile-time method overloading like Java or C++?",
+    "code_snippet": "class C:\n    def f(self, x): ...\n    def f(self, x, y): ...",
+    "known_misconception": "OVERLOADING_VS_OVERRIDING",
+    "ground_truth_explanation": "Python does not have signature-based compile-time overloading; defining f a second time overwrites the earlier attribute in the class dict. Default/variable args or singledispatch handle variants.",
+    "trap_phrases": ["python resolves overloads by arity", "overriding and overloading are synonyms", "type hints enable overloading at runtime"],
+    "prerequisite_concepts": ["Attribute Binding", "Dynamic Dispatch"]
+  },
+  {
+    "id": "CS-OOP-03",
+    "topic": "OOP & Memory",
+    "bloom_level": "Analyze",
+    "prompt": "How does Python's Method Resolution Order (MRO / C3 linearization) prevent diamond ambiguity?",
+    "code_snippet": "class D(B, C): pass",
+    "known_misconception": "MRO_DIAMOND_CONFUSION",
+    "ground_truth_explanation": "C3 linearization computes a deterministic, monotonic precedence list so each base appears once in consistent order, enabling cooperative super() calls.",
+    "trap_phrases": ["diamond inheritance is forbidden", "leftmost parent always wins over children", "super() calls parent randomly"],
+    "prerequisite_concepts": ["Inheritance Graphs", "Dynamic Dispatch"]
+  },
+  {
+    "id": "CS-SYS-01",
+    "topic": "Concurrency & Systems",
+    "bloom_level": "Analyze",
+    "prompt": "Why is counter += 1 not atomic in multi-threaded code?",
+    "code_snippet": "counter += 1  # read-modify-write",
+    "known_misconception": "NON_ATOMIC_RMW",
+    "ground_truth_explanation": "Read-modify-write splits into load, increment, and store instructions; interleaving across threads causes lost updates without locks or atomic CAS operations.",
+    "trap_phrases": ["+= is a single cpu instruction", "locks guarantee zero deadlocks", "volatile makes rmw atomic"],
+    "prerequisite_concepts": ["Memory Allocation", "Instruction Interleaving"]
+  },
+  {
+    "id": "CS-SYS-02",
+    "topic": "Concurrency & Systems",
+    "bloom_level": "Evaluate",
+    "prompt": "Does async/await parallelism bypass CPU-bound bottlenecks in single-process Python?",
+    "code_snippet": "await asyncio.gather(*(cpu_task(x) for x in items))",
+    "known_misconception": "ASYNC_VS_PARALLELISM",
+    "ground_truth_explanation": "Cooperative asyncio multiplexes I/O waits on one thread; CPU-bound loops still block the event loop and require multiprocessing or native extensions.",
+    "trap_phrases": ["async creates os threads automatically", "await makes cpu loops faster", "gil prevents all concurrency"],
+    "prerequisite_concepts": ["Event Loops", "GIL & Processes"]
+  },
+  {
+    "id": "CS-SYS-03",
+    "topic": "Concurrency & Systems",
+    "bloom_level": "Analyze",
+    "prompt": "Why does a reference-counting garbage collector alone fail to reclaim cyclic references?",
+    "code_snippet": "a.ref = b; b.ref = a",
+    "known_misconception": "CYCLIC_GC_LEAK",
+    "ground_truth_explanation": "Mutual references keep refcounts >= 1 even when unreachable from roots; a generational cycle detector is required to reclaim orphaned cycles.",
+    "trap_phrases": ["del frees memory immediately", "cycles never leak in python", "weakref is automatic"],
+    "prerequisite_concepts": ["Reference Counting", "Reachability Graphs"]
+  },
+  {
+    "id": "CS-SYS-04",
+    "topic": "Concurrency & Systems",
+    "bloom_level": "Evaluate",
+    "prompt": "Can double-checked locking be broken without memory barriers / volatile semantics?",
+    "code_snippet": "if instance is None:\n    with lock:\n        if instance is None:\n            instance = Singleton()",
+    "known_misconception": "MEMORY_REORDERING_DCL",
+    "ground_truth_explanation": "Instruction reordering can publish a partially constructed object reference before initialization completes, allowing another thread to observe an uninitialized instance.",
+    "trap_phrases": ["double check makes lock unnecessary", "reordering only affects gpu", "mutexes prevent all data races"],
+    "prerequisite_concepts": ["Memory Barriers", "Instruction Interleaving"]
+  }
+]
